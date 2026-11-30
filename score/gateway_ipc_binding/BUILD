@@ -14,6 +14,7 @@
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 load("@score_docs_as_code//:docs.bzl", "docs_bundle")
+load("@score_tooling//bazel/rules/rules_score:rules_score.bzl", "component", "unit")
 
 filegroup(
     name = "headers",
@@ -60,4 +61,35 @@ docs_bundle(
     primary_need_id = "comp__gateway_ipc_binding",
     source_dir = "docs",
     visibility = ["//visibility:public"],
+)
+
+unit(
+    name = "gateway_ipc_binding_mw_com_unit",
+    design_name = "gateway_ipc_binding_mw_com",
+    maturity = "development",
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    tests = [],
+    unit_design = ["//score/gateway_ipc_binding/dependability:gateway_ipc_binding_mw_com_unit_design"],
+    visibility = ["//score/someip_gateway/dependability:__subpackages__"],
+    implementation = [":gateway_ipc_binding_mw_com"],
+)
+
+component(
+    name = "gateway_ipc_binding_component",
+    components = [":gateway_ipc_binding_mw_com_unit"],
+    design_name = "CompGatewayIpcBinding",
+    requirements = [
+        "//score/gateway_ipc_binding/requirements/component_requirements:component_requirements",
+        "//score/someip_gateway/dependability/requirements/feature_requirements:feature_requirements_someip_gateway",
+    ],
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    tests = [],
+    visibility = ["//score/someip_gateway/dependability:__subpackages__"],
 )

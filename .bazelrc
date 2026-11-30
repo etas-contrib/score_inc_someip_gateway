@@ -30,6 +30,9 @@ build --extra_toolchains=@rules_foreign_cc//toolchains:preinstalled_pkgconfig_to
 # Repository-specific ext4 toolchain
 common --extra_toolchains=@score_linux_x86_64_ext4_toolchain//:ext4-x86_64-linux
 
+# C++ AST parser toolchain required by score_tooling unit rules
+common --extra_toolchains=//bazel/toolchains/clang_with_libclang
+
 # QNX settings
 common:score-qnx-x86_64 --repo_env=TARGET_ARCH=x86_64
 common:score-qnx-x86_64 --@rules_python//python/config_settings:precompile=force_disabled
@@ -109,6 +112,18 @@ build --java_language_version=25
 build --tool_java_language_version=25
 build --java_runtime_version=remotejdk_25
 build --tool_java_runtime_version=remotejdk_25
+
+# Opt-in strict compiler configurations matching score_communication
+build:comm_strict_gcc15 --extra_toolchains=@gcc_toolchain_x86_64//:cc_toolchain
+build:comm_strict_gcc15 --action_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
+build:comm_strict_gcc15 --per_file_copt=external/.*@-w
+build:comm_strict_gcc15 --host_per_file_copt=external/.*@-w
+
+build:comm_strict_clang --features=score_communication_minimal_warnings
+build:comm_strict_clang --features=score_communication_misra_warnings
+build:comm_strict_clang --features=score_communication_treat_warnings_as_errors
+build:comm_strict_clang --per_file_copt=external/.*@-w
+build:comm_strict_clang --host_per_file_copt=external/.*@-w
 
 # Coverage settings
 import %workspace%/coverage.bazelrc

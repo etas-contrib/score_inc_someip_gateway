@@ -10,7 +10,20 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
+load("//third_party/score_baselibs:external_scope_stub.bzl", "external_scope_stub")
+
 exports_files([
     "proxy_usage_marker_order.patch",
     "service_discovery_event_order.patch",
 ])
+
+# Covers @score_communication packages and swaps to //score/mw/com/dependability:mw_com upon migration.
+external_scope_stub(
+    name = "mw_com_scope",
+    scope_paths = [
+        "@score_communication//score/mw/com:__subpackages__",
+        "@score_communication//score/memory/shared:__subpackages__",
+        "@score_communication//score/message_passing:__subpackages__",
+    ],
+    visibility = ["//score:__subpackages__"],
+)

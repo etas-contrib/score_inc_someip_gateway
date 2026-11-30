@@ -14,6 +14,7 @@
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 load("@score_docs_as_code//:docs.bzl", "docs_bundle")
+load("@score_tooling//bazel/rules/rules_score:rules_score.bzl", "component", "unit")
 
 filegroup(
     name = "headers",
@@ -70,4 +71,35 @@ docs_bundle(
     primary_need_id = "comp__socom",
     source_dir = "docs",
     visibility = ["//visibility:public"],
+)
+
+unit(
+    name = "socom_unit",
+    design_name = "socom",
+    maturity = "development",
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    tests = [],
+    unit_design = ["//score/socom/dependability:socom_unit_design"],
+    visibility = ["//score/someip_gateway/dependability:__subpackages__"],
+    implementation = [":socom"],
+)
+
+component(
+    name = "socom_component",
+    components = [":socom_unit"],
+    design_name = "CompSocom",
+    requirements = [
+        "//score/socom/requirements/component_requirements:component_requirements",
+        "//score/someip_gateway/dependability/requirements/feature_requirements:feature_requirements_someip_gateway",
+    ],
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    tests = [],
+    visibility = ["//score/someip_gateway/dependability:__subpackages__"],
 )

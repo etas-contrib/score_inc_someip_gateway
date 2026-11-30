@@ -10,4 +10,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
+load(":external_scope_stub.bzl", "external_scope_stub")
+
 exports_files(["restore_qnx8_poll_workaround.patch"])
+
+# Covers transitive @score_baselibs packages until migrated to eclipse-score/communication's per-package stubs.
+external_scope_stub(
+    name = "score_baselibs_scope",
+    scope_paths = ["@score_baselibs//score:__subpackages__"],
+    visibility = ["//score:__subpackages__"],
+)

@@ -40,6 +40,10 @@ use_repo(pip, "score_someip_gateway_pip")
 # depends on @googletest//:gtest_for_library.
 bazel_dep(name = "googletest", version = "1.18.0")
 
+# Not a dev_dependency: unit_testing.bzl loads @score_qnx_unit_tests in BUILD
+# files evaluated when this module is consumed downstream.
+bazel_dep(name = "score_qnx_unit_tests", version = "0.3.0")
+
 bazel_dep(name = "google_benchmark", version = "1.9.5", dev_dependency = True)
 
 # ============================================================================
@@ -50,12 +54,7 @@ bazel_dep(name = "rules_shell", version = "0.6.1", dev_dependency = True)
 
 bazel_dep(name = "bazel_skylib", version = "1.9.0")
 bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "rules_cc", version = "0.2.18")
-single_version_override(
-    module_name = "rules_cc",
-    version = "0.2.18",
-)
-
+bazel_dep(name = "rules_cc", version = "0.2.25")
 bazel_dep(name = "rules_pkg", version = "1.2.0")
 
 # ============================================================================
@@ -248,6 +247,9 @@ llvm.toolchain(
         "@score_cpp_policies//sanitizers/features:ubsan_clang",
         "@score_cpp_policies//sanitizers/features:lsan",
         "@score_cpp_policies//sanitizers/features:tsan",
+        "//quality/compiler_warnings:treat_warnings_as_errors",
+        "//quality/compiler_warnings/clang:minimal_warnings",
+        "//quality/compiler_warnings/clang:misra_warnings",
     ],
     llvm_version = "23.1.4",
     stdlib = {"": "stdc++"},
@@ -260,9 +262,41 @@ register_toolchains(
 )
 
 # ============================================================================
+# Opt-In GCC 15 C/C++ Toolchain Configuration
+# ============================================================================
+bazel_dep(name = "gcc_toolchain", version = "0.13.0", dev_dependency = True)
+
+gcc_toolchains = use_extension(
+    "@gcc_toolchain//toolchain:module_extensions.bzl",
+    "gcc_toolchains",
+    dev_dependency = True,
+)
+gcc_toolchains.toolchain(
+    name = "gcc_toolchain_x86_64",
+    extra_cxxflags = [
+        "-fdiagnostics-color=always",
+        "-Wno-dangling-reference",
+    ],
+    extra_enabled_features = [
+        "//quality/compiler_warnings:treat_warnings_as_errors",
+        "//quality/compiler_warnings/gcc:minimal_warnings",
+        "//quality/compiler_warnings/gcc:misra_warnings",
+    ],
+    extra_ldflags = [
+        "-lstdc++",
+        "-lrt",
+        "-latomic",
+    ],
+    gcc_version = "15.2.0",
+    target_arch = "x86_64",
+)
+use_repo(gcc_toolchains, "gcc_toolchain_x86_64")
+
+# ============================================================================
 # Tooling & Development
 # ============================================================================
 bazel_dep(name = "score_tooling", version = "3.1.0")
+bazel_dep(name = "trlc", version = "3.1.2")
 
 bazel_dep(name = "score_coverage", version = "0.4.2", dev_dependency = True)
 bazel_dep(name = "score_devcontainer", version = "1.14.0", dev_dependency = True)

@@ -1,0 +1,61 @@
+/********************************************************************************
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
+ *
+ * See the NOTICE file(s) distributed with this work for additional
+ * information regarding copyright ownership.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ ********************************************************************************/
+
+// Mirrors //score/dependability/assumed_system:assumed_system_requirements
+// in eclipse-score/communication. Switch downstream deps to that target once the
+// gateway components reside in eclipse-score/communication.
+package Communication
+
+import ScoreReq
+
+ScoreReq.AssumedSystemReq ASR_InterProcessCommunication {
+    description = "The platform shall support inter-process communication."
+    safety = ScoreReq.Asil.B
+    rationale = "Application software typically consists of multiple processes which need to interact."
+    version = 1
+}
+
+ScoreReq.AssumedSystemReq ASR_IntraProcessCommunication {
+    description = "The platform shall support intra-process communication."
+    safety = ScoreReq.Asil.B
+    rationale = "Application software typically maps software building blocks into the same process."
+    version = 1
+}
+
+ScoreReq.AssumedSystemReq ASR_ExternalCommunicationSomeip {
+    description = "The platform shall support external communication via SOME/IP protocol."
+    safety = ScoreReq.Asil.QM
+    rationale = "ECU to ECU communication shall be implemented via the SOME/IP protocol."
+    version = 1
+}
+
+ScoreReq.AssumedSystemReq ASR_SafeCommunication {
+    description = "The platform shall support safe communication in terms of ISO 26262. I.e. it shall provide mechanisms to detect communication errors."
+    safety = ScoreReq.Asil.B
+    rationale = "Distributed safe systems often require communication to be safe."
+    version = 1
+}
+
+ScoreReq.AssumedSystemReq ASR_ErrorHandling {
+    description = """(C++) exceptions shall not be used for error handling."""
+    safety = ScoreReq.Asil.B
+    rationale = "Exceptions will be directly leading to an abort and thus reducing availability of the S-CORE platform."
+    version = 1
+}
+
+ScoreReq.AssumedSystemReq ASR_AvailabilityOfCommunicationPartners {
+    description = "The platform shall provide a mechanism to detect the availability of communication partners for internal and external communication systems and provide the required information to communicate with them."
+    safety = ScoreReq.Asil.QM
+    rationale = "Applications do have independent lifecycles and thus may not be available at all times. The platform shall provide a mechanism to detect the availability of communication partners and provide the required information to communicate with them."
+    version = 1
+}
